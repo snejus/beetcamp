@@ -3,6 +3,8 @@
 ### Fixed
 
 - Stop the `json_search` module from writing a `response.json` file in the current working directory.
+- Fetch albums of labels with a custom domain from Bandcamp's app API when the album page
+  redirects in a loop between the custom domain and the **bandcamp.com** subdomain.
 
 ## [0.26.0] 2026-10-27
 

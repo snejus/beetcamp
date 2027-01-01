@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any, Literal, Protocol
 import httpx
 from beets import config, logging
 
+from .app_api import get_album_json
 from .helpers import cached_patternprop
 from .http import http_get_text
 from .metaguru import Metaguru
@@ -60,8 +61,16 @@ class GuruMixin:
         """Return text contents of the url response."""
         try:
             return http_get_text(url)
+        except httpx.TooManyRedirects:
+            self._info("{} redirects in a loop, trying the app API", url)
         except httpx.HTTPError as e:
             self._info(f"HTTP error obtaining {url}: {e}")
+            return ""
+
+        try:
+            return get_album_json(url)
+        except (httpx.HTTPError, KeyError, ValueError) as e:
+            self._info("App API error obtaining {}: {!r}", url, e)
             return ""
 
     def guru(self, url: str) -> Metaguru | None:
